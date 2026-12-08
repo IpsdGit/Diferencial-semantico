@@ -13,7 +13,7 @@ import io
 # CONFIGURACIÓN DE LA PÁGINA
 # ============================================================
 st.set_page_config(
-    page_title="Sostenibilidad Universitaria | UNAH",
+    page_title="Diferencial Semántico | UNAH",
     page_icon="🎓",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -28,36 +28,23 @@ if not firebase_admin._apps:
     firebase_admin.initialize_app(cred)
 
 db = firestore.client()
-COLLECTION_NAME = "respuestas_sostenibilidad"
+COLLECTION_NAME = "respuestas_evaluacion"
 
 # ============================================================
-# PARES SEMÁNTICOS POR CATEGORÍA
+# PARES SEMÁNTICOS
 # ============================================================
-CATEGORIAS = {
-    "Valor y relevancia": [
-        ("Innecesaria", "Indispensable"),
-        ("Irrelevante", "Fundamental"),
-        ("Secundaria", "Prioritaria"),
-        ("Superficial", "Profunda")
-    ],
-    "Aplicabilidad y utilidad": [
-        ("Teórica", "Práctica"),
-        ("Inútil", "Provechosa"),
-        ("Abstracta", "Aplicable")
-    ],
-    "Carga y dificultad": [
-        ("Compleja", "Sencilla"),
-        ("Agobiante", "Estimulante"),
-        ("Tediosa", "Ágil"),
-        ("Inalcanzable", "Factible")
-    ],
-    "Compromiso ético y emocional": [
-        ("Impuesta", "Voluntaria"),
-        ("Aburrida", "Interesante"),
-        ("Indiferente", "Comprometida")
-    ]
-}
-PAIRS = [par for cat in CATEGORIAS.values() for par in cat]
+PAIRS = [
+    ("Punitiva", "Auténtica"),
+    ("Arbitraria", "Transparente"),
+    ("Conservadora", "Transformadora"),
+    ("Memorística", "Integral"),
+    ("Unidireccional", "Dialógica"),
+    ("Improvisada", "Sistemática"),
+    ("Estandarizada", "Inclusiva"),
+    ("Frustrante", "Desafiante"),
+    ("Rígida", "Flexible"),
+    ("Individualista", "Colaborativa")
+]
 TOTAL_PAIRS = len(PAIRS)
 
 ADMIN_PASS = "admin1234"
@@ -352,13 +339,19 @@ def render_header():
         f'<img src="data:image/png;base64,{logo_b64}" style="height:90px;width:auto;max-width:80px;border-radius:6px;object-fit:contain;background:transparent;flex-shrink:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.4));">'
         if logo_b64 else '<span style="font-size:3rem;">🎓</span>'
     )
-    fecha = datetime.now().strftime("%d de %B, %Y")
+    meses = {
+        1: "enero", 2: "febrero", 3: "marzo", 4: "abril",
+        5: "mayo", 6: "junio", 7: "julio", 8: "agosto",
+        9: "septiembre", 10: "octubre", 11: "noviembre", 12: "diciembre"
+    }
+    ahora = datetime.now()
+    fecha = f"{ahora.day:02d} de {meses[ahora.month]}, {ahora.year}"
     st.html(f"""
     <div style="background:linear-gradient(135deg,#051461 0%,#002C9E 60%,#3F888F 100%);border-bottom:3px solid #F9D003;padding:18px 32px;border-radius:0 0 18px 18px;margin-bottom:24px;display:flex;align-items:center;gap:20px;box-shadow:0 8px 32px rgba(0,44,158,0.5);">
         {logo_html}
         <div style="flex:1;">
-            <h1 style="font-size:1.6rem;font-weight:800;color:#ffffff;margin:0;text-shadow:0 2px 8px rgba(0,0,0,0.4);font-family:Inter,sans-serif;">Día de la Sostenibilidad Universitaria</h1>
-            <p style="color:#F9D003;margin:4px 0 0;font-size:0.85rem;font-weight:500;letter-spacing:0.05em;font-family:Inter,sans-serif;">UNIVERSIDAD NACIONAL AUTÓNOMA DE HONDURAS &nbsp;·&nbsp; Instituto de Profesionalización y Superación Doncente &nbsp;·&nbsp; {fecha}</p>
+            <h1 style="font-size:1.6rem;font-weight:800;color:#ffffff;margin:0;text-shadow:0 2px 8px rgba(0,0,0,0.4);font-family:Inter,sans-serif;">Diferencial Semántico</h1>
+            <p style="color:#F9D003;margin:4px 0 0;font-size:0.85rem;font-weight:500;letter-spacing:0.05em;font-family:Inter,sans-serif;">UNIVERSIDAD NACIONAL AUTÓNOMA DE HONDURAS &nbsp;·&nbsp; Instituto de Profesionalización y Superación Docente &nbsp;·&nbsp; {fecha}</p>
         </div>
         <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(249,208,3,0.15);border:1px solid #F9D003;color:#F9D003;font-weight:700;font-size:0.8rem;padding:4px 14px;border-radius:99px;font-family:Inter,sans-serif;">
             <span style="width:8px;height:8px;background:#FF4444;border-radius:50%;display:inline-block;"></span>&nbsp;EN VIVO
@@ -387,7 +380,9 @@ def get_promedios(df):
     for left, right in PAIRS:
         key = f"{left}_{right}"
         if key in df.columns:
-            promedios[key] = {"left": left, "right": right, "avg": df[key].mean()}
+            avg_val = df[key].mean()
+            if not pd.isna(avg_val):
+                promedios[key] = {"left": left, "right": right, "avg": avg_val}
     return promedios
 
 
@@ -399,16 +394,12 @@ def color_bar(val):
 
 
 def render_kpis(df, promedios):
-    total      = len(df)
+    pair_cols  = [f"{l}_{r}" for l, r in PAIRS if f"{l}_{r}" in df.columns]
+    total      = int(df[pair_cols].dropna(how="all").shape[0]) if pair_cols else len(df)
     global_avg = sum(v["avg"] for v in promedios.values()) / len(promedios) if promedios else 0
-    cat_avgs   = {}
-    for cat_name, pairs in CATEGORIAS.items():
-        keys = [f"{l}_{r}" for l, r in pairs]
-        vals = [promedios[k]["avg"] for k in keys if k in promedios and not pd.isna(promedios[k]["avg"])]
-        cat_avgs[cat_name] = sum(vals) / len(vals) if vals else 0
 
-    best_cat  = max(cat_avgs, key=cat_avgs.get)
-    worst_cat = min(cat_avgs, key=cat_avgs.get)
+    best_item  = max(promedios.values(), key=lambda x: x["avg"])
+    worst_item = min(promedios.values(), key=lambda x: x["avg"])
 
     st.markdown(f"""
     <div class="kpi-grid">
@@ -426,15 +417,15 @@ def render_kpis(df, promedios):
         </div>
         <div class="kpi-card">
             <div class="kpi-icon">🏆</div>
-            <div class="kpi-value">{cat_avgs[best_cat]:.1f}</div>
-            <div class="kpi-label">Mejor Categoría</div>
-            <div class="kpi-sub">{best_cat}</div>
+            <div class="kpi-value">{best_item["avg"]:.1f}</div>
+            <div class="kpi-label">Mayor Tendencia Positiva</div>
+            <div class="kpi-sub">{best_item["left"]} ↔ {best_item["right"]}</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-icon">⚠️</div>
-            <div class="kpi-value">{cat_avgs[worst_cat]:.1f}</div>
-            <div class="kpi-label">Cat. a Fortalecer</div>
-            <div class="kpi-sub">{worst_cat}</div>
+            <div class="kpi-value">{worst_item["avg"]:.1f}</div>
+            <div class="kpi-label">Aspecto a Fortalecer</div>
+            <div class="kpi-sub">{worst_item["left"]} ↔ {worst_item["right"]}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -488,8 +479,8 @@ def bar_chart(promedios):
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(range=[0, 11], gridcolor="rgba(0,44,158,0.12)", color="#1A2340",
                    tickfont=dict(color="#6B7A99")),
-        yaxis=dict(color="#1A2340", tickfont=dict(color="#1A2340", size=10)),
-        height=480, margin=dict(l=10, r=70, t=10, b=10),
+        yaxis=dict(color="#1A2340", tickfont=dict(color="#1A2340", size=10), autorange="reversed"),
+        height=460, margin=dict(l=10, r=70, t=10, b=10),
         font=dict(family="Inter", color="#1A2340")
     )
     return fig
@@ -532,7 +523,7 @@ def heatmap_chart(df, promedios):
             tickfont=dict(color="#1A2340", size=10),
             autorange="reversed"  # Muestra el primer par en la parte superior
         ),
-        height=550, margin=dict(l=10, r=10, t=10, b=40),
+        height=460, margin=dict(l=10, r=10, t=10, b=40),
         font=dict(family="Inter", color="#1A2340")
     )
     return fig
@@ -673,7 +664,7 @@ if not st.session_state["show_admin"]:
             st.markdown("""
         <div class="instrucciones-box">
             <b>📌 Instrucciones:</b><br><br>
-            El presente instrumento tiene como objetivo explorar las percepciones y actitudes de los docentes de la UNAH respecto a la formación en sostenibilidad. Para este fin, se presenta un listado de pares de adjetivos opuestos (<span style="color:#C0392B;font-weight:700;">negativos a la izquierda</span> y <span style="color:#1A7A82;font-weight:700;">positivos a la derecha</span>).<br><br>
+            El presente instrumento tiene como objetivo explorar las percepciones y actitudes de los profesores, respecto a las prácticas de evaluación del aprendizaje a nivel universitario. Para este fin, se presenta un listado de pares de adjetivos opuestos (<span style="color:#C0392B;font-weight:700;">negativos a la izquierda</span> y <span style="color:#1A7A82;font-weight:700;">positivos a la derecha</span>).<br><br>
             La escala de valoración comprende del <b>1 al 10</b>. Para participar, deslice el marcador hacia el número que mejor represente su opinión, considerando que el <b>1</b> es el valor más cercano al extremo negativo y el <b>10</b> al extremo positivo.<br><br>
             Le agradecemos expresar su opinión con total libertad, ya que su participación es <b>completamente anónima</b>. Al finalizar, podrá visualizar los resultados consolidados a través de la técnica de diferencial semántico.
         </div>
@@ -683,40 +674,39 @@ if not st.session_state["show_admin"]:
                 respuestas = {}
                 answered = 0
 
-                for cat_name, pares_cat in CATEGORIAS.items():
-                    st.markdown(f'<div class="cat-header">📂 {cat_name}</div>', unsafe_allow_html=True)
+                st.markdown('<div class="cat-header">📋 Prácticas de Evaluación del Aprendizaje a Nivel Universitario</div>', unsafe_allow_html=True)
 
-                    for left_word, right_word in pares_cat:
-                        st.markdown(f"""
-                        <div style="display: flex; justify-content: space-between; margin-bottom: -15px; padding: 0 4px; align-items: flex-end;">
-                            <span style="font-weight: 700; font-size: 0.95rem; color: #C0392B;">{left_word}</span>
-                            <span style="font-weight: 700; font-size: 0.95rem; color: #1A7A82;">{right_word}</span>
-                        </div>
-                        """, unsafe_allow_html=True)
+                for left_word, right_word in PAIRS:
+                    st.markdown(f"""
+                    <div style="display: flex; justify-content: space-between; margin-bottom: -15px; padding: 0 4px; align-items: flex-end;">
+                        <span style="font-weight: 700; font-size: 0.95rem; color: #C0392B;">{left_word}</span>
+                        <span style="font-weight: 700; font-size: 0.95rem; color: #1A7A82;">{right_word}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
 
-                        key_name = f"{left_word}_{right_word}"
-                        val = st.slider("", min_value=1, max_value=10, value=5,
-                                        key=key_name, label_visibility="collapsed")
-                        
-                        # Escala numérica ("marca de agua")
-                        st.markdown("""
-                        <div style="display: flex; justify-content: space-between; padding: 0 12px; margin-top: -24px; margin-bottom: 5px; opacity: 0.35; pointer-events: none; user-select: none;">
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">1</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">2</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">3</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">4</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">5</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">6</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">7</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">8</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">9</span>
-                            <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">10</span>
-                        </div>
-                        """, unsafe_allow_html=True)
-                        
-                        respuestas[key_name] = val
-                        if val != 5:
-                            answered += 1
+                    key_name = f"{left_word}_{right_word}"
+                    val = st.slider("", min_value=1, max_value=10, value=5,
+                                    key=key_name, label_visibility="collapsed")
+                    
+                    # Escala numérica ("marca de agua")
+                    st.markdown("""
+                    <div style="display: flex; justify-content: space-between; padding: 0 12px; margin-top: -24px; margin-bottom: 5px; opacity: 0.35; pointer-events: none; user-select: none;">
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">1</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">2</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">3</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">4</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">5</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">6</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">7</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">8</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">9</span>
+                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">10</span>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    respuestas[key_name] = val
+                    if val != 5:
+                        answered += 1
 
                 pct = int((answered / TOTAL_PAIRS) * 100)
                 st.markdown(f"""
@@ -850,17 +840,17 @@ if st.session_state.get("show_admin", False):
         if not df_dash.empty and promedios:
             render_kpis(df_dash, promedios)
 
-            # Gauges por categoría
-            st.markdown('<div class="section-title">🎯 Percepción por Categoría</div>', unsafe_allow_html=True)
-            gauge_cols = st.columns(4)
-            for idx, (cat_name, pairs) in enumerate(CATEGORIAS.items()):
-                keys = [f"{l}_{r}" for l, r in pairs]
-                vals = [promedios[k]["avg"] for k in keys if k in promedios and not pd.isna(promedios[k]["avg"])]
-                cat_avg = sum(vals) / len(vals) if vals else 0
-                with gauge_cols[idx]:
-                    short_name = cat_name.replace(" y ", "/").replace(" ético", "")
-                    st.plotly_chart(gauge_chart(cat_avg, short_name[:20]),
-                                    use_container_width=True, config={"displayModeBar": False})
+            # Gauges por par semántico (2 filas de 5)
+            st.markdown('<div class="section-title">🎯 Percepción por Par Semántico</div>', unsafe_allow_html=True)
+            prom_items = list(promedios.values())
+            for row_start in range(0, len(prom_items), 5):
+                row_slice = prom_items[row_start:row_start + 5]
+                gauge_cols = st.columns(5)
+                for idx, item in enumerate(row_slice):
+                    with gauge_cols[idx]:
+                        title_txt = f"{item['left']} ↔<br>{item['right']}"
+                        st.plotly_chart(gauge_chart(item["avg"], title_txt),
+                                        use_container_width=True, config={"displayModeBar": False})
 
             # Radar + Barras
             col_radar, col_bar = st.columns(2)
@@ -886,7 +876,7 @@ if st.session_state.get("show_admin", False):
                 st.download_button(
                     label="⬇️ Descargar Excel — Respuestas completas",
                     data=excel_data,
-                    file_name=f"sostenibilidad_UNAH_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx",
+                    file_name=f"diferencial_semantico_UNAH_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     use_container_width=True
                 )
