@@ -60,21 +60,29 @@ st.html("""
     --navy:   #051461;
     --gold:   #D4A017;
     --gold2:  #F5C842;
-    --teal:   #1A7A82;
+    --teal:   #0F6A72;
+    --neg:    #B91C1C;
     --white:  #FFFFFF;
     --bg:     #F4F6FB;
-    --bg2:    #EEF1F8;
+    --bg2:    #E8EEF7;
     --card:   #FFFFFF;
     --card2:  #F8FAFF;
     --text:   #1A2340;
-    --muted:  #6B7A99;
+    --muted:  #475569;
+    color-scheme: light !important;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body, .stApp {
+html, body, .stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
     background: var(--bg) !important;
     font-family: 'Inter', sans-serif !important;
     color: var(--text) !important;
+    color-scheme: light !important;
+}
+.block-container {
+    padding-top: 1.25rem !important;
 }
 
 /* ── HEADER ── */
@@ -172,21 +180,30 @@ div[data-baseweb="tab-highlight"] { background-color: var(--blue) !important; }
 div[data-baseweb="tab-border"]    { background-color: rgba(0,44,158,0.15) !important; }
 
 /* ── FORMULARIO ── */
-.cat-header {
-    background: linear-gradient(90deg, var(--blue), #1A45C8);
-    border-left: 4px solid var(--gold); border-radius: 8px;
-    padding: 10px 18px; margin: 24px 0 16px;
-    font-size: 1rem; font-weight: 700; color: #FFFFFF;
-    letter-spacing: 0.04em;
-    box-shadow: 0 2px 8px rgba(0,44,158,0.2);
+[data-testid="stForm"] {
+    background: #FFFFFF !important;
+    border: 1px solid rgba(0,44,158,0.16) !important;
+    border-radius: 16px !important;
+    padding: 20px 22px !important;
+    box-shadow: 0 4px 18px rgba(0,44,158,0.07) !important;
 }
-.word-left  { text-align: right; font-weight: 700; font-size: 1rem; color: #C0392B !important; padding-top: 10px; }
-.word-right { text-align: left;  font-weight: 700; font-size: 1rem; color: #1A7A82 !important; padding-top: 10px; }
+.cat-header {
+    background: linear-gradient(90deg, var(--navy), var(--blue));
+    border-left: 4px solid var(--gold2); border-radius: 10px;
+    padding: 12px 18px; margin: 8px 0 22px;
+    font-size: 1rem; font-weight: 700; color: #FFFFFF !important;
+    letter-spacing: 0.02em;
+    box-shadow: 0 2px 10px rgba(0,44,158,0.2);
+}
+.word-left  { text-align: right; font-weight: 700; font-size: 1rem; color: var(--neg) !important; padding-top: 10px; }
+.word-right { text-align: left;  font-weight: 700; font-size: 1rem; color: var(--teal) !important; padding-top: 10px; }
 .instrucciones-box {
-    background: linear-gradient(135deg, rgba(0,44,158,0.05), rgba(26,122,130,0.05));
-    border: 1px solid rgba(0,44,158,0.15); border-left: 4px solid var(--gold);
+    background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 100%);
+    border: 1px solid rgba(0,44,158,0.18); border-left: 5px solid var(--gold);
     border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
     color: var(--text) !important;
+    line-height: 1.6;
+    box-shadow: 0 2px 10px rgba(0,44,158,0.05);
 }
 .prog-label   { font-size: 0.78rem; color: var(--blue); font-weight: 600; text-align: right; margin-bottom: 4px; }
 .prog-wrapper { background: rgba(0,44,158,0.1); border-radius: 99px; height: 8px; margin: 6px 0 20px; overflow: hidden; }
@@ -216,21 +233,36 @@ div[data-baseweb="tab-border"]    { background-color: rgba(0,44,158,0.15) !impor
     box-shadow: 0 4px 14px rgba(0,44,158,0.25) !important;
 }
 .stButton > button:hover,
+.stButton > button:focus,
+.stButton > button:active,
 .stDownloadButton > button:hover,
+.stDownloadButton > button:focus,
+.stDownloadButton > button:active,
 [data-testid="stFormSubmitButton"] > button:hover,
+[data-testid="stFormSubmitButton"] > button:focus,
+[data-testid="stFormSubmitButton"] > button:active,
 [data-testid="stBaseButton-secondary"]:hover,
-[data-testid="stBaseButton-primary"]:hover {
+[data-testid="stBaseButton-secondary"]:focus,
+[data-testid="stBaseButton-secondary"]:active,
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primary"]:focus,
+[data-testid="stBaseButton-primary"]:active {
     background: linear-gradient(135deg, #1A45C8, var(--navy)) !important;
     color: #FFFFFF !important;
-    transform: translateY(-2px) !important;
+    transform: translateY(-1px) !important;
     box-shadow: 0 8px 22px rgba(0,44,158,0.35) !important;
 }
 /* Texto dentro del botón siempre blanco */
 .stButton > button p,
+.stButton > button span,
 .stDownloadButton > button p,
+.stDownloadButton > button span,
 [data-testid="stFormSubmitButton"] > button p,
+[data-testid="stFormSubmitButton"] > button span,
 [data-testid="stBaseButton-secondary"] p,
-[data-testid="stBaseButton-primary"] p {
+[data-testid="stBaseButton-secondary"] span,
+[data-testid="stBaseButton-primary"] p,
+[data-testid="stBaseButton-primary"] span {
     color: #FFFFFF !important;
 }
 
@@ -259,17 +291,51 @@ div[data-baseweb="tab-border"]    { background-color: rgba(0,44,158,0.15) !impor
     border-radius: 12px; padding: 20px; margin-top: 16px;
 }
 
-/* Ocultar elementos de Streamlit */
+/* Ocultar elementos de barra superior de Streamlit que se superponen en móvil */
 #MainMenu, footer { visibility: hidden; }
-header[data-testid="stHeader"] { background: transparent !important; }
+header[data-testid="stHeader"],
+[data-testid="stToolbar"] {
+    display: none !important;
+}
 
 /* Fondo de columnas y contenedores */
 [data-testid="stVerticalBlock"] { gap: 12px; }
 [data-testid="column"] { background: transparent !important; }
 
-/* Sliders más limpios */
-[data-testid="stSlider"] > div > div > div > div {
-    background: var(--blue) !important;
+/* ── SLIDERS — alto contraste y sin superposición ── */
+[data-testid="stSlider"] {
+    padding-top: 6px !important;
+}
+[data-testid="stSlider"] .react-aria-SliderThumb {
+    background-color: var(--blue) !important;
+    border: 2.5px solid #FFFFFF !important;
+    width: 22px !important;
+    height: 22px !important;
+    box-shadow: 0 2px 8px rgba(0,44,158,0.35) !important;
+}
+[data-testid="stSliderThumbValue"] {
+    background-color: var(--blue) !important;
+    color: #FFFFFF !important;
+    padding: 2px 8px !important;
+    border-radius: 99px !important;
+    top: -2.15em !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+    box-shadow: 0 2px 6px rgba(0,44,158,0.25) !important;
+}
+[data-testid="stSliderThumbValue"] div,
+[data-testid="stSliderThumbValue"] p,
+[data-testid="stSliderThumbValue"] span {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+}
+[data-testid="stSliderTickBar"] {
+    display: none !important;
 }
 
 /* Input en admin */
@@ -347,13 +413,13 @@ def render_header():
     ahora = datetime.now()
     fecha = f"{ahora.day:02d} de {meses[ahora.month]}, {ahora.year}"
     st.html(f"""
-    <div style="background:linear-gradient(135deg,#051461 0%,#002C9E 60%,#3F888F 100%);border-bottom:3px solid #F9D003;padding:18px 32px;border-radius:0 0 18px 18px;margin-bottom:24px;display:flex;align-items:center;gap:20px;box-shadow:0 8px 32px rgba(0,44,158,0.5);">
+    <div style="background:linear-gradient(135deg,#051461 0%,#002C9E 65%,#0D5C75 100%);border-bottom:3px solid #F9D003;padding:18px 28px;border-radius:0 0 18px 18px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;box-shadow:0 8px 28px rgba(0,44,158,0.35);">
         {logo_html}
-        <div style="flex:1;">
-            <h1 style="font-size:1.6rem;font-weight:800;color:#ffffff;margin:0;text-shadow:0 2px 8px rgba(0,0,0,0.4);font-family:Inter,sans-serif;">Diferencial Semántico</h1>
-            <p style="color:#F9D003;margin:4px 0 0;font-size:0.85rem;font-weight:500;letter-spacing:0.05em;font-family:Inter,sans-serif;">UNIVERSIDAD NACIONAL AUTÓNOMA DE HONDURAS &nbsp;·&nbsp; Instituto de Profesionalización y Superación Docente &nbsp;·&nbsp; {fecha}</p>
+        <div style="flex:1;min-width:220px;">
+            <h1 style="font-size:1.6rem;font-weight:800;color:#FFFFFF;margin:0;text-shadow:0 2px 8px rgba(0,0,0,0.35);font-family:Inter,sans-serif;">Diferencial Semántico</h1>
+            <p style="color:#FFE066;margin:4px 0 0;font-size:0.85rem;font-weight:600;letter-spacing:0.04em;font-family:Inter,sans-serif;">UNIVERSIDAD NACIONAL AUTÓNOMA DE HONDURAS &nbsp;·&nbsp; Instituto de Profesionalización y Superación Docente &nbsp;·&nbsp; {fecha}</p>
         </div>
-        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(249,208,3,0.15);border:1px solid #F9D003;color:#F9D003;font-weight:700;font-size:0.8rem;padding:4px 14px;border-radius:99px;font-family:Inter,sans-serif;">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(5,20,97,0.8);border:1.5px solid #F9D003;color:#FFFFFF;font-weight:700;font-size:0.8rem;padding:5px 14px;border-radius:99px;font-family:Inter,sans-serif;">
             <span style="width:8px;height:8px;background:#FF4444;border-radius:50%;display:inline-block;"></span>&nbsp;EN VIVO
         </div>
     </div>
@@ -387,10 +453,10 @@ def get_promedios(df):
 
 
 def color_bar(val):
-    if val < 4:   return "#FF4444"
-    elif val < 6: return "#FFA500"
-    elif val < 8: return "#F9D003"
-    else:         return "#44DD88"
+    if val < 4:   return "#DC2626"
+    elif val < 6: return "#D97706"
+    elif val < 8: return "#0E7490"
+    else:         return "#15803D"
 
 
 def render_kpis(df, promedios):
@@ -439,8 +505,9 @@ def radar_chart(promedios):
     fig = go.Figure()
     fig.add_trace(go.Scatterpolar(
         r=values, theta=labels, fill="toself",
-        fillcolor="rgba(0,44,158,0.35)",
-        line=dict(color="#F9D003", width=2.5),
+        fillcolor="rgba(0,44,158,0.22)",
+        line=dict(color="#002C9E", width=2.5),
+        marker=dict(color="#002C9E", size=6),
         name="Promedio Colectivo",
         hovertemplate="<b>%{theta}</b><br>Promedio: %{r:.2f}<extra></extra>"
     ))
@@ -448,10 +515,10 @@ def radar_chart(promedios):
         polar=dict(
             bgcolor="rgba(0,0,0,0)",
             radialaxis=dict(visible=True, range=[1, 10],
-                            tickfont=dict(color="#6B7A99", size=10),
-                            gridcolor="rgba(0,44,158,0.15)"),
+                            tickfont=dict(color="#334155", size=10),
+                            gridcolor="rgba(0,44,158,0.18)"),
             angularaxis=dict(tickfont=dict(color="#1A2340", size=11),
-                             gridcolor="rgba(0,44,158,0.12)")
+                             gridcolor="rgba(0,44,158,0.15)")
         ),
         showlegend=False, height=480,
         paper_bgcolor="rgba(0,0,0,0)",
@@ -664,7 +731,7 @@ if not st.session_state["show_admin"]:
             st.markdown("""
         <div class="instrucciones-box">
             <b>📌 Instrucciones:</b><br><br>
-            El presente instrumento tiene como objetivo explorar las percepciones y actitudes de los profesores, respecto a las prácticas de evaluación del aprendizaje a nivel universitario. Para este fin, se presenta un listado de pares de adjetivos opuestos (<span style="color:#C0392B;font-weight:700;">negativos a la izquierda</span> y <span style="color:#1A7A82;font-weight:700;">positivos a la derecha</span>).<br><br>
+            El presente instrumento tiene como objetivo explorar las percepciones y actitudes de los profesores, respecto a las prácticas de evaluación del aprendizaje a nivel universitario. Para este fin, se presenta un listado de pares de adjetivos opuestos (<span style="color:#B91C1C;font-weight:700;">negativos a la izquierda</span> y <span style="color:#0F6A72;font-weight:700;">positivos a la derecha</span>).<br><br>
             La escala de valoración comprende del <b>1 al 10</b>. Para participar, deslice el marcador hacia el número que mejor represente su opinión, considerando que el <b>1</b> es el valor más cercano al extremo negativo y el <b>10</b> al extremo positivo.<br><br>
             Le agradecemos expresar su opinión con total libertad, ya que su participación es <b>completamente anónima</b>. Al finalizar, podrá visualizar los resultados consolidados a través de la técnica de diferencial semántico.
         </div>
@@ -678,9 +745,9 @@ if not st.session_state["show_admin"]:
 
                 for left_word, right_word in PAIRS:
                     st.markdown(f"""
-                    <div style="display: flex; justify-content: space-between; margin-bottom: -15px; padding: 0 4px; align-items: flex-end;">
-                        <span style="font-weight: 700; font-size: 0.95rem; color: #C0392B;">{left_word}</span>
-                        <span style="font-weight: 700; font-size: 0.95rem; color: #1A7A82;">{right_word}</span>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; align-items: flex-end;">
+                        <span style="font-weight: 700; font-size: 0.96rem; color: #B91C1C;">{left_word}</span>
+                        <span style="font-weight: 700; font-size: 0.96rem; color: #0F6A72;">{right_word}</span>
                     </div>
                     """, unsafe_allow_html=True)
 
@@ -688,19 +755,19 @@ if not st.session_state["show_admin"]:
                     val = st.slider("", min_value=1, max_value=10, value=5,
                                     key=key_name, label_visibility="collapsed")
                     
-                    # Escala numérica ("marca de agua")
+                    # Escala numérica de alto contraste
                     st.markdown("""
-                    <div style="display: flex; justify-content: space-between; padding: 0 12px; margin-top: -24px; margin-bottom: 5px; opacity: 0.35; pointer-events: none; user-select: none;">
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">1</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">2</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">3</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">4</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">5</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">6</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">7</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">8</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">9</span>
-                        <span style="font-size: 0.6rem; color: #6B7A99; font-weight: 400;">10</span>
+                    <div style="display: flex; justify-content: space-between; padding: 0 6px; margin-top: -6px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #E8EEF7; pointer-events: none; user-select: none;">
+                        <span style="font-size: 0.75rem; color: #334155; font-weight: 600;">1</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">2</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">3</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">4</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">5</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">6</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">7</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">8</span>
+                        <span style="font-size: 0.75rem; color: #475569; font-weight: 600;">9</span>
+                        <span style="font-size: 0.75rem; color: #334155; font-weight: 600;">10</span>
                     </div>
                     """, unsafe_allow_html=True)
                     
